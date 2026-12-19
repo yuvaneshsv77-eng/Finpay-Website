@@ -1,0 +1,22 @@
+# Local development: docker compose up --build  ->  http://localhost:3000
+services:
+  api:
+    build: .
+    ports: ["3000:3000"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://finpay:finpay@db:5432/finpay
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: dev_access_secret_change_me_32_chars_min
+      JWT_REFRESH_SECRET: dev_refresh_secret_change_me_32_chars_min
+      OTP_DEMO_MODE: "true"
+    depends_on: [db, redis]
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: finpay, POSTGRES_PASSWORD: finpay, POSTGRES_DB: finpay }
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory-policy", "noeviction"]
+volumes:
+  pgdata:

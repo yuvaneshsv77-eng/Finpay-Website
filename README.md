@@ -1,622 +1,331 @@
-# 💳 FinPay Backend
+# 💳 FinPay – Digital Wallet & FinTech Transaction Management System
 
-> A production-ready FinTech Transaction Management System built with Node.js, TypeScript, Express, PostgreSQL, Prisma ORM, Redis, and Docker.
+FinPay is a full-stack digital wallet and payment management application that simulates real-world fintech operations. Users can create accounts, manage wallet balances, transfer funds, track transactions, and monitor financial activity through an interactive dashboard.
 
-[![CI/CD](https://github.com/your-org/finpay/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/your-org/finpay/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-20-green.svg)](https://nodejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://typescriptlang.org)
+The application includes JWT authentication, OTP verification for high-value transfers, transaction validation, fraud detection, and audit logging.
 
----
+> **Disclaimer:** FinPay is an educational demonstration project. Payment integrations use sandbox/test mode and do not process real financial transactions.
 
-## 📋 Table of Contents
+## ✨ Key Features
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Architecture](#architecture)
-- [Folder Structure](#folder-structure)
-- [Quick Start](#quick-start)
-- [Docker Setup](#docker-setup)
-- [Environment Variables](#environment-variables)
-- [API Endpoints](#api-endpoints)
-- [Database Schema](#database-schema)
-- [Security](#security)
-- [Testing](#testing)
-- [Deployment](#deployment)
-- [Interview Questions](#interview-questions)
-- [Future Improvements](#future-improvements)
+### 🔐 Authentication & Account Management
+- User registration and login.
+- JWT authentication with access and refresh tokens.
+- Password hashing using bcrypt.
+- Email verification and password reset workflows.
+- Profile management and password updates.
+- Role-based access control.
 
----
+### 💰 Digital Wallet
+- Automatic wallet creation during registration.
+- Add money through a sandbox payment gateway.
+- Withdraw funds from the wallet.
+- Transfer money between FinPay users.
+- Wallet balance management and transaction validation.
+- Unique wallet identification.
 
-## ✨ Features
+### 💸 Transaction Management
+- Transaction history and status tracking.
+- Deposit, withdrawal, and transfer records.
+- Transaction filtering by type and status.
+- CSV transaction export.
+- Unique transaction reference IDs.
 
-| Module | Features |
-|--------|----------|
-| 🔐 **Auth** | Register, Login, Logout, JWT, Refresh Token, Email Verification, Password Reset, Role-Based Access |
-| 👤 **Users** | Profile CRUD, Change Password, Soft Delete |
-| 💳 **Wallet** | Create, Deposit, Withdraw, Transfer, Freeze |
-| 💸 **Transactions** | ACID-compliant, History, Search, Filter, Pagination, Sorting |
-| 🏦 **Payments** | Merchant Payments, Refunds, Payment Status |
-| 🛡️ **Fraud** | Large Amount Detection, Velocity Check, Risk Scoring, Audit Trail |
-| 📊 **Admin** | Dashboard Stats, User Management, Fraud Alerts |
-| 🔔 **Notifications** | Transaction Alerts, Email Simulation, Read/Unread |
-| 📝 **Audit Logs** | Every action tracked with IP, User Agent, Timestamps |
+### 🛡️ Fraud Detection & Security
+- Transaction velocity monitoring.
+- Risk scoring for suspicious activities.
+- Large transaction monitoring.
+- OTP verification for high-value transfers.
+- Audit logs for sensitive operations.
+- Rate limiting and request validation.
+- Secure HTTP headers using Helmet.
 
----
+### 📊 Dashboard & Analytics
+- Interactive wallet dashboard.
+- Balance and transaction summaries.
+- Weekly spending and receiving insights.
+- Transaction activity charts.
 
-## 🛠️ Tech Stack
+### 👨‍💼 Admin Dashboard
+- Platform statistics.
+- User management.
+- Block and unblock user accounts.
+- Suspicious transaction monitoring.
+- Fraud alert management.
 
-- **Runtime**: Node.js 20 + TypeScript 5
-- **Framework**: Express.js
-- **Database**: PostgreSQL 16 via Prisma ORM
-- **Cache**: Redis 7 (rate limiting, sessions, cache)
-- **Auth**: JWT (access + refresh tokens) + bcrypt
-- **Validation**: express-validator
-- **Logging**: Winston (structured JSON logs)
-- **Documentation**: Swagger / OpenAPI 3.0
-- **Queue**: Bull (Redis-backed job queue)
-- **Scheduler**: node-cron (daily reports, cleanup)
-- **Testing**: Jest + ts-jest
-- **DevOps**: Docker + Docker Compose + GitHub Actions
+### 🔔 Notifications
+- Transaction notifications.
+- Read and unread notification tracking.
+- Mark individual or all notifications as read.
 
----
+## 🛠️ Technology Stack
 
-## 🏗️ Architecture
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript, HTML5, CSS3 |
+| Build Tool | Vite |
+| Backend | Node.js, Express.js |
+| Language | TypeScript |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| Caching | Redis |
+| Authentication | JWT, bcrypt |
+| Payment Integration | Razorpay Test Mode, Sandbox Gateway |
+| Background Jobs | Bull, node-cron |
+| Email | Nodemailer |
+| API Documentation | Swagger / OpenAPI |
+| Testing | Jest, Supertest |
+| DevOps | Docker, Docker Compose |
+| CI/CD | GitHub Actions |
 
+## 🏗️ System Architecture
+
+FinPay follows a layered backend architecture using MVC, service, and repository patterns.
+
+```text
+                USER
+                  |
+                  v
+            REACT FRONTEND
+                  |
+                  v
+             EXPRESS API
+                  |
+          +-------+-------+
+          |       |       |
+        ROUTES MIDDLEWARE VALIDATION
+          |       |
+          +-------+
+                  |
+                  v
+             CONTROLLERS
+                  |
+                  v
+               SERVICES
+                  |
+          +-------+-------+
+          |               |
+     REPOSITORIES       REDIS
+          |
+          v
+       PRISMA ORM
+          |
+          v
+       POSTGRESQL
 ```
-Clean Architecture + MVC + Service Layer + Repository Pattern
 
-Request → Routes → Controllers → Services → Repositories → Database
-                 ↓                        ↓
-             Middleware              Redis Cache
-         (Auth, Validate,          (Fast reads)
-          RateLimit, Log)
-```
+### Architecture Highlights
+- **Controllers:** Handle incoming HTTP requests and responses.
+- **Services:** Implement business logic for authentication, wallets, payments, and fraud detection.
+- **Repositories:** Separate database operations from business logic.
+- **Middleware:** Handle authentication, authorization, validation, rate limiting, and error handling.
+- **Redis:** Supports caching and background job processing.
+- **Prisma:** Provides database access and schema management.
 
----
+## 📁 Project Structure
 
-## 📁 Folder Structure
-
-```
+```text
 finpay/
+├── frontend/
+│   └── src/
+│       ├── App.jsx
+│       ├── api.js
+│       └── styles.css
 ├── src/
-│   ├── config/          # Database, Redis, Logger, App config
-│   ├── controllers/     # HTTP request handlers (thin layer)
-│   ├── middleware/      # Auth, Authorize, Validate, ErrorHandler, RateLimiter
-│   ├── routes/          # Express routers with Swagger annotations
-│   ├── services/        # Business logic (Auth, Wallet, Payment, Fraud...)
-│   ├── repositories/    # Data access layer (Prisma queries)
-│   ├── models/          # (Prisma schema serves as models)
-│   ├── utils/           # Errors, Helpers, JWT, Response utilities
-│   ├── validators/      # express-validator rule sets
-│   ├── interfaces/      # TypeScript interfaces and types
-│   ├── jobs/            # Cron jobs and Bull queues
-│   ├── docs/            # Swagger configuration
-│   ├── tests/           # Jest unit and integration tests
-│   ├── app.ts           # Express app setup
-│   └── server.ts        # Entry point with graceful shutdown
+│   ├── config/
+│   ├── controllers/
+│   ├── interfaces/
+│   ├── jobs/
+│   ├── middleware/
+│   ├── repositories/
+│   ├── routes/
+│   ├── services/
+│   ├── tests/
+│   ├── types/
+│   ├── utils/
+│   ├── validators/
+│   ├── app.ts
+│   └── server.ts
 ├── prisma/
-│   └── schema.prisma    # Database schema
-├── .github/workflows/   # GitHub Actions CI/CD
-├── Dockerfile           # Multi-stage production Docker build
-├── docker-compose.yml   # Full stack (API + PostgreSQL + Redis)
-├── .env.example         # Environment template
+│   └── schema.prisma
+├── .github/
+│   └── workflows/
+├── Dockerfile
+├── docker-compose.yml
+├── .env.example
+├── package.json
+├── render.yaml
+├── DEPLOY.md
 └── README.md
 ```
 
----
-
-## 🚀 Quick Start
+## 🚀 Getting Started
 
 ### Prerequisites
 
+Install the following tools:
+
 - Node.js 20+
-- PostgreSQL 14+
-- Redis 7+
-- npm 9+
+- npm
+- Git
+- Docker Desktop
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-org/finpay.git
-cd finpay
+git clone https://github.com/yuvaneshsv77-eng/Finpay-Website.git
+cd Finpay-Website
 ```
 
-### 2. Install dependencies
+### 2. Configure environment variables
 
-```bash
-npm install
-```
-
-### 3. Configure environment
+Create a `.env` file using the provided example:
 
 ```bash
 cp .env.example .env
-# Edit .env with your values
 ```
 
-### 4. Set up the database
+Configure the required database, authentication, Redis, email, and payment gateway variables.
+
+Never commit actual credentials, API keys, or production secrets to GitHub.
+
+### 3. Start the application
+
+Start the application using Docker Compose:
 
 ```bash
-# Run Prisma migrations
-npx prisma migrate dev --name init
-
-# Generate Prisma client
-npx prisma generate
-
-# (Optional) Seed database
-npx prisma db seed
+docker compose up --build
 ```
 
-### 5. Start in development mode
+### 4. Access the application
+
+| Service | URL |
+|---|---|
+| FinPay Application | http://localhost:3000 |
+| Backend API | http://localhost:3000/api |
+| Swagger API Documentation | http://localhost:3000/api/docs |
+| Health Check | http://localhost:3000/api/health |
+
+### 5. Stop the application
 
 ```bash
-npm run dev
-```
-
-The API will be running at `http://localhost:3000`  
-Swagger docs at `http://localhost:3000/api/docs`
-
----
-
-## 🐳 Docker Setup
-
-### Start all services
-
-```bash
-# Copy and configure environment
-cp .env.example .env
-
-# Start all containers (API + PostgreSQL + Redis)
-docker compose up -d
-
-# View logs
-docker compose logs -f api
-
-# Stop all services
 docker compose down
 ```
 
-### Start with dev tools (Redis Insight)
+To remove containers and the locally persisted database volume:
 
 ```bash
-docker compose --profile dev up -d
-# Redis Insight at http://localhost:8001
+docker compose down -v
 ```
 
-### Run database migrations in Docker
+**Note:** Removing the volume also deletes the local database data.
 
-```bash
-docker compose exec api npx prisma migrate deploy
-```
+## ⚙️ Environment Configuration
 
-### Rebuild after code changes
+The project includes an `.env.example` file.
 
-```bash
-docker compose up -d --build api
-```
+Important environment variables include:
 
----
+| Variable | Description |
+|---|---|
+| `PORT` | Backend server port |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_ACCESS_SECRET` | JWT access token secret |
+| `JWT_REFRESH_SECRET` | JWT refresh token secret |
+| `REDIS_URL` | Redis connection URL |
+| `SMTP_HOST` | Email SMTP server |
+| `SMTP_USER` | SMTP username |
+| `SMTP_PASS` | SMTP password |
+| `OTP_THRESHOLD` | Amount threshold for OTP verification |
+| `RAZORPAY_KEY_ID` | Razorpay test key ID |
+| `RAZORPAY_KEY_SECRET` | Razorpay test key secret |
 
-## 🔧 Environment Variables
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `NODE_ENV` | No | `development` | App environment |
-| `PORT` | No | `3000` | HTTP port |
-| `DATABASE_URL` | **Yes** | - | PostgreSQL connection string |
-| `JWT_ACCESS_SECRET` | **Yes** | - | Access token secret (min 32 chars) |
-| `JWT_REFRESH_SECRET` | **Yes** | - | Refresh token secret (min 32 chars) |
-| `JWT_ACCESS_EXPIRY` | No | `15m` | Access token TTL |
-| `JWT_REFRESH_EXPIRY` | No | `7d` | Refresh token TTL |
-| `REDIS_HOST` | No | `localhost` | Redis host |
-| `REDIS_PORT` | No | `6379` | Redis port |
-| `REDIS_PASSWORD` | No | - | Redis password |
-| `SMTP_HOST` | No | `smtp.gmail.com` | Email SMTP host |
-| `SMTP_USER` | No | - | SMTP username |
-| `SMTP_PASS` | No | - | SMTP password |
-| `MAX_TRANSFER_AMOUNT` | No | `50000` | Max transfer limit |
-| `TRANSACTION_FEE_PERCENT` | No | `0.5` | Fee percentage |
-| `BCRYPT_ROUNDS` | No | `12` | Password hashing rounds |
-
----
+Use the actual variable names from `.env.example` when configuring the application.
 
 ## 📡 API Endpoints
 
-### Authentication
+Base URL: `/api`
 
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `POST` | `/api/auth/register` | Register new user | Public |
-| `POST` | `/api/auth/login` | Login | Public |
-| `POST` | `/api/auth/logout` | Logout | 🔒 JWT |
-| `POST` | `/api/auth/refresh` | Refresh access token | Public |
-| `GET` | `/api/auth/verify-email` | Verify email | Public |
-| `POST` | `/api/auth/forgot-password` | Send reset email | Public |
-| `POST` | `/api/auth/reset-password` | Reset password | Public |
+| Module | Method | Endpoint | Description |
+|---|---|---|---|
+| Auth | POST | `/auth/register` | Register user |
+| Auth | POST | `/auth/login` | Login |
+| Auth | POST | `/auth/logout` | Logout |
+| Auth | POST | `/auth/refresh` | Refresh token |
+| Auth | POST | `/auth/forgot-password` | Request password reset |
+| Auth | POST | `/auth/reset-password` | Reset password |
+| Users | GET | `/users/profile` | Get profile |
+| Users | PUT | `/users/profile` | Update profile |
+| Wallet | GET | `/wallet` | Get wallet details |
+| Wallet | POST | `/wallet/deposit` | Deposit funds |
+| Wallet | POST | `/wallet/withdraw` | Withdraw funds |
+| Wallet | POST | `/wallet/transfer` | Transfer funds |
+| Transactions | GET | `/transactions` | Transaction history |
+| Transactions | GET | `/transactions/:id` | Transaction details |
+| Payments | POST | `/payments` | Create payment |
+| Payments | POST | `/payments/refund` | Refund payment |
+| Notifications | GET | `/notifications` | Get notifications |
+| Admin | GET | `/admin/dashboard` | Admin statistics |
+| Admin | GET | `/admin/users` | Manage users |
+| Admin | GET | `/admin/fraud` | View fraud alerts |
+| System | GET | `/health` | Health check |
 
-### Users
+For detailed API documentation, access Swagger UI after starting the application:
 
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/api/users/profile` | Get profile | 🔒 JWT |
-| `PUT` | `/api/users/profile` | Update profile | 🔒 JWT |
-| `DELETE` | `/api/users/profile` | Delete account (soft) | 🔒 JWT |
-| `PUT` | `/api/users/change-password` | Change password | 🔒 JWT |
-
-### Wallet
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/api/wallet` | Get wallet info | 🔒 JWT |
-| `POST` | `/api/wallet/deposit` | Deposit funds | 🔒 JWT |
-| `POST` | `/api/wallet/withdraw` | Withdraw funds | 🔒 JWT |
-| `POST` | `/api/wallet/transfer` | Transfer to another wallet | 🔒 JWT |
-
-### Transactions
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/api/transactions` | Get history (filter/page/sort) | 🔒 JWT |
-| `GET` | `/api/transactions/:id` | Get single transaction | 🔒 JWT |
-
-### Payments
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `POST` | `/api/payments` | Create merchant payment | 🔒 JWT |
-| `POST` | `/api/payments/refund` | Refund payment | 🔒 JWT |
-| `GET` | `/api/payments/:id` | Get payment status | 🔒 JWT |
-
-### Admin (Admin role only)
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/api/admin/dashboard` | Dashboard stats | 🔒 ADMIN |
-| `GET` | `/api/admin/users` | List all users | 🔒 ADMIN |
-| `PATCH` | `/api/admin/users/:id/status` | Block/Unblock user | 🔒 ADMIN |
-| `GET` | `/api/admin/fraud` | Fraud alerts | 🔒 ADMIN |
-| `PATCH` | `/api/admin/fraud/:id/resolve` | Resolve fraud alert | 🔒 ADMIN |
-
-### Notifications
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/api/notifications` | Get notifications | 🔒 JWT |
-| `PATCH` | `/api/notifications/:id/read` | Mark as read | 🔒 JWT |
-| `PATCH` | `/api/notifications/read-all` | Mark all read | 🔒 JWT |
-
-### System
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/health` | Health check |
-| `GET` | `/api/metrics` | Memory/CPU metrics |
-| `GET` | `/api/docs` | Swagger UI |
-
----
-
-## 🗄️ Database Schema (ER Diagram)
-
-```mermaid
-erDiagram
-    USERS {
-        uuid id PK
-        string name
-        string email UK
-        string password
-        string phone UK
-        enum role
-        enum status
-        boolean emailVerified
-        string emailVerifyToken
-        string resetPasswordToken
-        datetime resetPasswordExpiry
-        string refreshToken
-        string otpCode
-        datetime otpExpiry
-        datetime createdAt
-        datetime deletedAt
-    }
-
-    WALLETS {
-        uuid id PK
-        uuid userId FK
-        decimal balance
-        string currency
-        enum status
-        string virtualAccountNo UK
-        datetime createdAt
-    }
-
-    TRANSACTIONS {
-        uuid id PK
-        uuid referenceId UK
-        uuid senderWalletId FK
-        uuid receiverWalletId FK
-        decimal amount
-        decimal fee
-        enum type
-        enum status
-        string description
-        json metadata
-        datetime createdAt
-    }
-
-    PAYMENTS {
-        uuid id PK
-        uuid referenceId UK
-        uuid merchantId FK
-        uuid customerId FK
-        decimal amount
-        string currency
-        enum status
-        string webhookUrl
-        datetime createdAt
-    }
-
-    AUDIT_LOGS {
-        uuid id PK
-        string action
-        string entity
-        uuid entityId
-        uuid performedBy FK
-        string ipAddress
-        string userAgent
-        json details
-        datetime timestamp
-    }
-
-    NOTIFICATIONS {
-        uuid id PK
-        uuid userId FK
-        string title
-        text message
-        string type
-        enum status
-        datetime createdAt
-    }
-
-    FRAUD_LOGS {
-        uuid id PK
-        uuid transactionId FK
-        string reason
-        int riskScore
-        json details
-        boolean resolved
-        datetime createdAt
-    }
-
-    USERS ||--o| WALLETS : "has one"
-    USERS ||--o{ AUDIT_LOGS : "performed"
-    USERS ||--o{ NOTIFICATIONS : "receives"
-    WALLETS ||--o{ TRANSACTIONS : "sends"
-    WALLETS ||--o{ TRANSACTIONS : "receives"
-    TRANSACTIONS ||--o| FRAUD_LOGS : "flagged in"
-    USERS ||--o{ PAYMENTS : "customer"
-    USERS ||--o{ PAYMENTS : "merchant"
-```
-
----
-
-## 🔄 Sequence Diagram — Money Transfer
-
-```mermaid
-sequenceDiagram
-    participant C as Client
-    participant API as Express API
-    participant Auth as Auth Middleware
-    participant WS as Wallet Service
-    participant FS as Fraud Service
-    participant DB as PostgreSQL (Prisma)
-    participant Redis as Redis Cache
-
-    C->>API: POST /api/wallet/transfer {amount, receiverWalletId}
-    API->>Auth: Verify JWT token
-    Auth->>Redis: Check token blacklist
-    Redis-->>Auth: Not blacklisted ✓
-    Auth-->>API: User authenticated
-    API->>WS: transfer(userId, dto)
-    WS->>DB: Find sender wallet
-    DB-->>WS: Sender wallet found
-    WS->>DB: Find receiver wallet
-    DB-->>WS: Receiver wallet found
-    WS->>FS: checkTransaction(walletId, amount)
-    FS->>DB: Count recent transactions
-    DB-->>FS: Count returned
-    FS-->>WS: {isFraudulent: false, riskScore: 10}
-    WS->>DB: BEGIN TRANSACTION
-    WS->>DB: Deduct from sender
-    WS->>DB: Credit receiver
-    WS->>DB: Create transaction record
-    WS->>DB: COMMIT
-    DB-->>WS: Transaction committed ✓
-    WS->>Redis: Invalidate wallet caches
-    WS->>DB: Create notifications (sender + receiver)
-    WS-->>API: Transaction object
-    API-->>C: 200 OK {success: true, data: transaction}
-```
-
----
-
-## 🏛️ Architecture Diagram
-
-```mermaid
-graph TB
-    Client[Client Apps<br/>Web / Mobile / Postman]
-
-    subgraph Docker Network
-        subgraph API["API Container (Node.js)"]
-            Express[Express.js]
-            MW[Middleware Layer<br/>Auth · Validate · RateLimit · Logger]
-            Routes[Routes Layer]
-            Controllers[Controllers]
-            Services[Services Layer<br/>Auth · Wallet · Payment · Fraud]
-            Repos[Repository Layer]
-        end
-
-        PostgreSQL[(PostgreSQL 16<br/>Primary DB)]
-        Redis[(Redis 7<br/>Cache + Queue)]
-    end
-
-    CDN[Swagger UI Docs]
-    Email[Email Service<br/>SMTP/Nodemailer]
-    Jobs[Background Jobs<br/>node-cron · Bull]
-
-    Client -->|HTTPS| Express
-    Express --> MW --> Routes --> Controllers --> Services --> Repos
-    Repos -->|Prisma ORM| PostgreSQL
-    Services <-->|Cache/Sessions| Redis
-    Jobs -->|Cron + Queue| Redis
-    Jobs --> PostgreSQL
-    Services --> Email
-    Express --> CDN
-```
-
----
-
-## 🔒 Security
-
-| Layer | Implementation |
-|-------|---------------|
-| **Authentication** | JWT access token (15min) + refresh token (7d) |
-| **Password** | bcrypt with 12 salt rounds |
-| **HTTP Headers** | Helmet.js (CSP, HSTS, XSS protection) |
-| **CORS** | Configurable allowed origins |
-| **Rate Limiting** | Redis-backed, per-IP per-endpoint |
-| **Input Validation** | express-validator on all inputs |
-| **SQL Injection** | Prisma parameterized queries |
-| **Token Blacklisting** | Logged-out tokens blocked via Redis |
-| **Role-Based Access** | ADMIN / CUSTOMER / MERCHANT roles |
-| **Audit Trail** | Every sensitive action logged |
-| **Soft Delete** | Users never hard-deleted (GDPR-friendly) |
-| **Non-root Docker** | API runs as non-root user in container |
-
----
+`http://localhost:3000/api/docs`
 
 ## 🧪 Testing
 
+Run backend tests:
+
 ```bash
-# Run all tests
 npm test
+```
 
-# Run with coverage report
-npm test -- --coverage
+Run tests in watch mode:
 
-# Watch mode
+```bash
 npm run test:watch
-
-# Run specific test file
-npx jest src/tests/unit/auth.test.ts
 ```
 
-### Test Coverage Areas
+Generate a coverage report:
 
-- ✅ `auth.test.ts` — Registration, Login, Logout flows
-- ✅ `wallet.test.ts` — Deposit, Withdraw, Transfer, Fraud detection
-- ✅ `fraud.test.ts` — Risk scoring, velocity checks, logging
-- ✅ `helpers.test.ts` — All utility functions
-
----
-
-## 🚢 Deployment Guide
-
-### Production Checklist
-
-- [ ] Set strong `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` (min 32 chars)
-- [ ] Configure SMTP for email delivery
-- [ ] Set `NODE_ENV=production`
-- [ ] Configure `ALLOWED_ORIGINS` (CORS whitelist)
-- [ ] Enable Redis password (`REDIS_PASSWORD`)
-- [ ] Set up SSL/TLS (Nginx reverse proxy recommended)
-- [ ] Configure log rotation
-- [ ] Set up monitoring (Datadog, Grafana, etc.)
-- [ ] Run `prisma migrate deploy` before starting
-
-### Nginx Reverse Proxy (example)
-
-```nginx
-server {
-    listen 443 ssl;
-    server_name api.finpay.com;
-
-    ssl_certificate /path/to/cert.pem;
-    ssl_certificate_key /path/to/key.pem;
-
-    location / {
-        proxy_pass http://localhost:3000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
+```bash
+npm test -- --coverage
 ```
 
----
+## 🚢 Deployment
 
-## 🎤 Interview Questions
+FinPay supports deployment using Docker and Render.
 
-**System Design**
-1. How do you ensure ACID compliance for wallet transfers? *(Prisma `$transaction`, read-for-update, deadlock ordering)*
-2. How do you handle race conditions when two users transfer simultaneously? *(Consistent lock ordering on wallet IDs)*
-3. How does your fraud detection system work? *(Rule-based risk scoring: amount threshold, velocity checks, caching previous signals)*
-4. How would you scale this to handle 100K TPS? *(DB read replicas, connection pooling, Redis cluster, horizontal API scaling, queue-based async processing)*
-5. How do you prevent double-spend? *(ACID transactions + balance validation inside same DB transaction)*
+The repository includes:
+- `Dockerfile` for containerization.
+- `docker-compose.yml` for local multi-service setup.
+- `render.yaml` for Render Blueprint deployment.
+- `DEPLOY.md` for deployment instructions.
 
-**Code & Architecture**
-6. Why Repository Pattern? *(Decouples business logic from DB; easy to swap Prisma for another ORM; testable with mocks)*
-7. How do refresh tokens work in your system? *(Stored hashed in DB, compared on rotation, invalidated on logout/password change)*
-8. How do you handle token blacklisting? *(Store token in Redis with TTL matching token expiry)*
-9. What happens if Redis goes down? *(Graceful fallback — rate limiting and caching degrade, but auth still works via JWT verification)*
-10. How do you run DB migrations safely in production? *(`prisma migrate deploy` in CI/CD before app start, never auto-migrate in production)*
+Payment integrations are intended for sandbox/test usage. This project is not a production banking or payment-processing platform.
 
----
+## 🔮 Future Enhancements
 
-## 📈 Resume Bullet Points
+- Real-time transaction updates using WebSockets.
+- Advanced fraud detection using machine learning.
+- Multi-currency wallet support.
+- Enhanced financial analytics and reporting.
+- Mobile application integration.
+- Additional payment gateway integrations.
 
-- Architected a **production-ready FinTech backend** handling secure wallet transfers with **ACID-compliant PostgreSQL transactions** using Prisma ORM, preventing race conditions and double-spend vulnerabilities
-- Implemented **JWT-based auth system** with access/refresh token rotation, Redis blacklisting, and role-based access control (Admin/Customer/Merchant)
-- Built **real-time fraud detection engine** with multi-rule risk scoring (velocity checks, large amount detection), reducing fraudulent transaction risk with configurable thresholds
-- Designed **Redis caching layer** reducing average DB query load by ~60% on hot paths (wallet balance, user profile, dashboard stats)
-- Engineered **Bull-based transaction queue** with exponential retry logic and **node-cron** for automated daily financial reporting and stale transaction cleanup
-- Containerized entire stack using **Docker multi-stage builds**, reducing production image size by 65% compared to naive build
-- Achieved **>90% unit test coverage** across auth, wallet, fraud modules using Jest with mocked repositories
-- Configured **GitHub Actions CI/CD pipeline** with automated lint, type-check, test, Docker build, and zero-downtime rolling deploy stages
+## 👨‍💻 Author
 
----
+**Yuvanesh SV**
 
-## 🔮 Future Improvements
+Computer Science & Engineering | Full-Stack Developer
 
-- [ ] **2FA / TOTP** support (Google Authenticator)
-- [ ] **WebSocket** real-time notifications
-- [ ] **QR Payment** code generation and scanning
-- [ ] **CSV/Excel export** for transaction history
-- [ ] **Webhook delivery** system for merchant events (retry + signature verification)
-- [ ] **API versioning** (`/api/v1/`, `/api/v2/`)
-- [ ] **GraphQL** endpoint alongside REST
-- [ ] **Currency conversion** with live exchange rates
-- [ ] **Virtual cards** issuance simulation
-- [ ] **ML-based fraud** model (replacing rule-based)
-- [ ] **Multi-currency** wallet support
-- [ ] **Recurring payments** / subscriptions
-- [ ] **Rate limit by user** instead of IP only
-- [ ] **Prometheus + Grafana** observability stack
-- [ ] **Database sharding** for horizontal scaling
+- GitHub: [yuvaneshsv77-eng](https://github.com/yuvaneshsv77-eng)
+- LinkedIn: [Yuvanesh Viswanathan](https://www.linkedin.com/in/yuvaneshviswanathan/)
 
 ---
 
-## 📄 License
+⭐ If you find this project interesting, consider giving the repository a star.
 
-MIT © FinPay Team
-
----
-## Deploy on Render (one service: API + React UI)
-1. Push this folder to GitHub (`.env` is git-ignored).
-2. Render dashboard → **New → Blueprint** → select the repo (uses `render.yaml`: web service + Postgres + Redis).
-3. When asked, set `ADMIN_EMAIL` (your email) and `APP_URL` (`https://<service>.onrender.com`). Razorpay/SMTP are optional.
-4. Open the site, **register with the ADMIN_EMAIL**, then Render → Manual Deploy → *Restart* so the account becomes admin.
-5. Tables are created automatically on boot (`prisma db push`).
-
-## Features added
-Frontend (React) · charts · Razorpay test / sandbox gateway · new-device, new-recipient, failed-login lockout and z-score anomaly fraud rules · email OTP for transfers ≥ `OTP_THRESHOLD`.
+**FinPay – Making digital transactions simpler, smarter, and more secure.**
