@@ -104,5 +104,5 @@ process.on('uncaughtException', (error: Error) => {
   });
   process.exit(1);
 });
-
+const PORT = process.env.PORT || 10000;
 start();
